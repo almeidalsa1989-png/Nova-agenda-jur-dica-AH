@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AH Advocacia - Agenda Jurídica</title>
+    <!-- Font Awesome 6 (gratuito e leve) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Container principal */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* cabeçalho */
+        .header {
+            background: linear-gradient(135deg, #0b2b44 0%, #1a4a6f 100%);
+            color: white;
+            padding: 1.8rem 2rem;
+            border-radius: 28px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header h1 i {
+            font-size: 2rem;
+            color: #ffd966;
+        }
+        .sub {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-top: 6px;
+        }
+        .notif-badge {
+            background: #2c6e9e;
+            padding: 8px 16px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .notif-badge:hover {
+            background: #1f557d;
+        }
+
+        /* Barra de ferramentas */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 48px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            background: #eef2f7;
+            padding: 4px 8px;
+            border-radius: 40px;
+        }
+        .filter-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 18px;
+            border-radius: 32px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c3e50;
+        }
+        .filter-btn.active {
+            background: #1a4a6f;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .btn-new {
+            background: #0b5e2e;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn-new:hover {
+            background: #094d25;
+            transform: scale(0.97);
+        }
+
+        /* Lista de eventos (grid responsivo) */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 22px;
+            margin-top: 10px;
+        }
+        .event-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem 1.5rem;
+            transition: 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border-left: 8px solid;
+            position: relative;
+        }
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .event-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            word-break: break-word;
+        }
+        .event-type {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 50px;
+            background: #eef2ff;
+            color: #1e3a5f;
+        }
+        .type-prazo { background: #fee2e2; color: #a1220a; border-left-color: #c0392b; }
+        .type-audiencia { background: #e6f4ea; color: #1f6d2f; border-left-color: #2e7d32; }
+        .type-anotacao { background: #fff3e0; color: #b45f06; border-left-color: #f39c12; }
+        .event-datetime {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+        .event-desc {
+            color: #4b5563;
+            margin: 12px 0;
+            line-height: 1.4;
+            font-size: 0.9rem;
+            padding: 4px 0;
+        }
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+        }
+        .card-actions button {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.1s;
+            padding: 6px 12px;
+            border-radius: 40px;
+        }
+        .btn-edit { color: #2c6e9e; }
+        .btn-delete { color: #c0392b; }
+        .btn-edit:hover { background: #eef2ff; }
+        .btn-delete:hover { background: #ffe6e5; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 36px;
+            padding: 1.8rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.2s ease;
+        }
+        .modal-content h2 {
+            margin-bottom: 1.2rem;
+            color: #0b2b44;
+        }
+        .modal-content input, .modal-content select, .modal-content textarea {
+            width: 100%;
+            padding: 12px 14px;
+            margin: 8px 0 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            font-size: 1rem;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .modal-buttons button {
+            padding: 10px 20px;
+            border-radius: 32px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-save { background: #1a4a6f; color: white; }
+        .btn-cancel { background: #e2e8f0; }
+
+        /* Toast push message (notificação visual na tela) */
+        .toast-push {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1100;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: slideInRight 0.3s ease;
+            font-weight: 500;
+            backdrop-filter: blur(8px);
+            background: #0f172ad9;
+            border-left: 5px solid #ffb347;
+        }
+        .toast-push i {
+            font-size: 1.4rem;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .empty-list {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 40px;
+            color: #5d6e85;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.75rem;
+            color: #5e6f8d;
+        }
+        @media (max-width: 650px) {
+            body { padding: 12px; }
+            .header h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div>
+            <h1><i class="fas fa-gavel"></i> AH Advocacia & Consultoria</h1>
+            <div class="sub">Agenda jurídica: prazos, audiências, anotações semanais</div>
+        </div>
+        <div class="notif-badge" id="notifyPermissionBtn">
+            <i class="fas fa-bell"></i> <span id="notifStatus">Ativar notificações</span>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all"><i class="fas fa-list"></i> Todos</button>
+            <button class="filter-btn" data-filter="prazo"><i class="fas fa-calendar-check"></i> Prazos</button>
+            <button class="filter-btn" data-filter="audiencia"><i class="fas fa-gavel"></i> Audiências</button>
+            <button class="filter-btn" data-filter="anotacao"><i class="fas fa-pen"></i> Anotações</button>
+        </div>
+        <button class="btn-new" id="btnNovoEvento"><i class="fas fa-plus-circle"></i> Novo Evento</button>
+    </div>
+
+    <div id="eventsContainer" class="events-grid">
+        <!-- eventos via JS -->
+        <div class="empty-list"><i class="fas fa-calendar-alt"></i> Nenhum evento agendado. Clique em "Novo Evento"</div>
+    </div>
+    <footer>
+        <i class="fas fa-clock"></i> Alarmes automáticos | Notificações push com som | Edite/Exclua eventos
+    </footer>
+</div>
+
+<!-- Modal Novo/Editar Evento -->
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle"><i class="fas fa-calendar-plus"></i> Agendar evento</h2>
+        <input type="text" id="eventTitle" placeholder="Título (ex: Contestação, Audiência) *" required>
+        <select id="eventType">
+            <option value="prazo">Prazo processual</option>
+            <option value="audiencia">Audiência</option>
+            <option value="anotacao">Anotação da semana</option>
+        </select>
+        <input type="date" id="eventDate" required>
+        <input type="time" id="eventTime" required>
+        <textarea id="eventDesc" rows="2" placeholder="Descrição / observações jurídicas..."></textarea>
+        <div class="modal-buttons">
+            <button class="btn-cancel" id="cancelModalBtn">Cancelar</button>
+            <button class="btn-save" id="saveEventBtn">Salvar evento</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // -------------------- CONFIGURAÇÕES GLOBAIS --------------------
+    let events = [];
+    let currentEditId = null;         // se null = add; se number = editando
+    let currentFilter = "all";
+    let audioCtx = null;              // Web Audio context para som (beep)
+    let audioAllowed = false;         // após interação do usuário
+    let notificationPermissionGranted = false;
+    let alarmInterval = null;
+
+    // Elementos DOM
+    const eventsContainer = document.getElementById("eventsContainer");
+    const modal = document.getElementById("eventModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const eventTitleInput = document.getElementById("eventTitle");
+    const eventTypeSelect = document.getElementById("eventType");
+    const eventDateInput = document.getElementById("eventDate");
+    const eventTimeInput = document.getElementById("eventTime");
+    const eventDescInput = document.getElementById("eventDesc");
+    const saveBtn = document.getElementById("saveEventBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const btnNovo = document.getElementById("btnNovoEvento");
+    const notifyStatusSpan = document.getElementById("notifStatus");
+    const notifyPermissionBtn = document.getElementById("notifyPermissionBtn");
+
+    // ========================  FUNÇÃO DE SOM (BEEP COM WEB AUDIO) ========================
+    function initAudioOnUserInteraction() {
+        // ativa o áudio assim que o usuário clicar em qualquer lugar da página
+        const resumeAudio = () => {
+            if (audioCtx === null) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => {
+                    audioAllowed = true;
+                    console.log("Áudio ativado para alarmes");
+                }).catch(e => console.warn);
+            } else if (audioCtx.state === 'running') {
+                audioAllowed = true;
+            } else {
+                audioAllowed = true;
+            }
+        };
+        document.body.addEventListener('click', resumeAudio, { once: false });
+        document.body.addEventListener('touchstart', resumeAudio, { once: false });
+        // tenta ativar assim que possível sem esperar cliques, mas apenas seguro após interação
+    }
+
+    function playAlarmSound() {
+        if (!audioAllowed || audioCtx === null || audioCtx.state !== 'running') {
+            // tenta criar contexto e disparar se possível
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => {
+                    realPlayBeep();
+                }).catch(()=>{});
+                return;
+            }
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(e=>{});
+                    return;
+                }
+            }
+            realPlayBeep();
+        } else {
+            realPlayBeep();
+        }
+    }
+
+    function realPlayBeep() {
+        try {
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            const now = audioCtx.currentTime;
+            const oscillator = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            oscillator.connect(gain);
+            gain.connect(audioCtx.destination);
+            oscillator.frequency.value = 880;
+            gain.gain.value = 0.3;
+            oscillator.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, now + 0.6);
+            oscillator.stop(now + 0.5);
+            // segundo beep rápido
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+            osc2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+            osc2.frequency.value = 1046;
+            gain2.gain.value = 0.25;
+            osc2.start(now + 0.2);
+            gain2.gain.exponentialRampToValueAtTime(0.00001, now + 0.8);
+            osc2.stop(now + 0.7);
+        } catch(e) { console.warn("Erro ao reproduzir som", e); }
+    }
+
+    // =================== MENSAGEM PUSH NA TELA (TOAST) ===================
+    function showPushMessageOnScreen(title, message, eventTimeStr) {
+        // container de toast (cria e remove)
+        const existingToast = document.querySelector(".toast-push");
+        if(existingToast) existingToast.remove();
+        const toast = document.createElement("div");
+        toast.className = "toast-push";
+        toast.innerHTML = `<i class="fas fa-bell"></i> <div><strong>${title}</strong><br>${message} - ${eventTimeStr}</div>`;
+        document.body.appendChild(toast);
+        // tocar som junto com push
+        playAlarmSound();
+        setTimeout(() => { if(toast) toast.remove(); }, 7000);
+    }
+
+    async function triggerSystemNotification(eventTitle, eventDesc, eventDateTime) {
+        // notificação nativa (push system)
+        if (notificationPermissionGranted && Notification.permission === "granted") {
+            new Notification("⚖️ AH Advocacia - Alerta Jurídico", {
+                body: `${eventTitle} às ${eventDateTime}\n${eventDesc || "Verifique sua agenda"}`,
+                icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a4a6f'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E",
+                silent: false
+            });
+        }
+        // sempre mostrar toast visual na tela (push em tela)
+        showPushMessageOnScreen(eventTitle, eventDesc, eventDateTime);
+    }
+
+    // ======================== PERSISTÊNCIA LOCALSTORAGE ===================
+    function saveEventsToLocal() {
+        localStorage.setItem("agenda_juridica_ah", JSON.stringify(events));
+    }
+
+    function loadEventsFromLocal() {
+        const stored = localStorage.getItem("agenda_juridica_ah");
+        if(stored) {
+            events = JSON.parse(stored);
+            // garantir que eventos antigos tenham campo triggered
+            events.forEach(ev => { if(ev.triggered === undefined) ev.triggered = false; });
+        } else {
+            // eventos de exemplo para demonstração
+            const now = new Date();
+            const todayStr = now.toISOString().slice(0,10);
+            const hour = now.getHours();
+            const minute = now.getMinutes()+2;
+            const demoTime = `${String(hour).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`;
+            events = [
+                { id: Date.now()+1, title: "Prazo: Contestação", type: "prazo", date: todayStr, time: demoTime, description: "Apresentar contestação no processo 12345", triggered: false },
+                { id: Date.now()+2, title: "Audiência Instrução", type: "audiencia", date: todayStr, time: "14:30", description: "2ª Vara Cível – sala 3", triggered: false },
+                { id: Date.now()+3, title: "Anotação: Revisão Contrato", type: "anotacao", date: todayStr, time: "09:00", description: "Analisar cláusulas do cliente XPTO", triggered: false }
+            ];
+            saveEventsToLocal();
+        }
+        renderEventsByFilter();
+    }
+
+    // ======================== GERENCIAR EVENTOS (CRUD) ====================
+    function addEvent(eventData) {
+        const newEvent = {
+            id: Date.now(),
+            title: eventData.title,
+            type: eventData.type,
+            date: eventData.date,
+            time: eventData.time,
+            description: eventData.description,
+            triggered: false
+        };
+        events.push(newEvent);
+        saveEventsToLocal();
+        renderEventsByFilter();
+        checkAndTriggerAlarms(); // verifica alarmes imediatamente após adicionar
+    }
+
+    function updateEvent(id, updatedData) {
+        const index = events.findIndex(ev => ev.id === id);
+        if(index !== -1) {
+            events[index] = { ...events[index], ...updatedData, triggered: false }; // reset triggered pois foi editado
+            saveEventsToLocal();
+            renderEventsByFilter();
+            checkAndTriggerAlarms();
+        }
+    }
+
+    function deleteEvent(id) {
+        if(confirm("Excluir este evento da agenda?")) {
+            events = events.filter(ev => ev.id !== id);
+            saveEventsToLocal();
+            renderEventsByFilter();
+        }
+    }
+
+    // ======================== RENDER COM FILTRO ====================
+    function renderEventsByFilter() {
+        let filtered = events.filter(ev => {
+            if(currentFilter === "all") return true;
+            return ev.type === currentFilter;
+        });
+        filtered.sort((a,b) => (a.date + "T" + a.time).localeCompare(b.date + "T" + b.time));
+        if(filtered.length === 0) {
+            eventsContainer.innerHTML = `<div class="empty-list"><i class="far fa-calendar-times"></i> Nenhum evento ${currentFilter !== 'all' ? 'deste tipo' : ''} encontrado.</div>`;
+            return;
+        }
+        eventsContainer.innerHTML = filtered.map(ev => {
+            let typeLabel = "";
+            let typeClass = "";
+            if(ev.type === "prazo") { typeLabel = "📄 Prazo"; typeClass = "type-prazo"; }
+            else if(ev.type === "audiencia") { typeLabel = "⚖️ Audiência"; typeClass = "type-audiencia"; }
+            else { typeLabel = "📌 Anotação"; typeClass = "type-anotacao"; }
+
+            return `
+                <div class="event-card ${typeClass}" data-id="${ev.id}">
+                    <div class="card-header">
+                        <span class="event-title">${escapeHtml(ev.title)}</span>
+                        <span class="event-type ${typeClass}">${typeLabel}</span>
+                    </div>
+                    <div class="event-datetime">
+                        <i class="fas fa-calendar-day"></i> ${formatDateBr(ev.date)} &nbsp;|&nbsp; <i class="fas fa-clock"></i> ${ev.time}
+                    </div>
+                    <div class="event-desc"><i class="fas fa-file-alt"></i> ${escapeHtml(ev.description || "Sem observações")}</div>
+                    <div class="card-actions">
+                        <button class="btn-edit" data-id="${ev.id}" data-action="edit"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-delete" data-id="${ev.id}" data-action="delete"><i class="fas fa-trash-alt"></i> Excluir</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        // anexar eventos dos botões
+        document.querySelectorAll(".btn-edit").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = parseInt(btn.dataset.id);
+                openModalForEdit(id);
+                e.stopPropagation();
+            });
+        });
+        document.querySelectorAll(".btn-delete").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = parseInt(btn.dataset.id);
+                deleteEvent(id);
+                e.stopPropagation();
+            });
+        });
+    }
+
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;});}
+    function formatDateBr(dateStr){ const [y,m,d] = dateStr.split("-"); return `${d}/${m}/${y}`; }
+
+    // Modal controle
+    function openModalForEdit(id) {
+        const ev = events.find(e => e.id === id);
+        if(ev){
+            currentEditId = id;
+            modalTitle.innerHTML = "<i class='fas fa-edit'></i> Editar evento jurídico";
+            eventTitleInput.value = ev.title;
+            eventTypeSelect.value = ev.type;
+            eventDateInput.value = ev.date;
+            eventTimeInput.value = ev.time;
+            eventDescInput.value = ev.description || "";
+        } else {
+            resetModalToNew();
+        }
+        modal.style.display = "flex";
+    }
+
+    function resetModalToNew() {
+        currentEditId = null;
+        modalTitle.innerHTML = "<i class='fas fa-plus-circle'></i> Novo agendamento";
+        eventTitleInput.value = "";
+        eventTypeSelect.value = "prazo";
+        eventDateInput.value = new Date().toISOString().slice(0,10);
+        eventTimeInput.value = "10:00";
+        eventDescInput.value = "";
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+        currentEditId = null;
+    }
+
+    function saveModalEvent() {
+        const title = eventTitleInput.value.trim();
+        if(!title) { alert("Informe o título do evento"); return; }
+        const type = eventTypeSelect.value;
+        const date = eventDateInput.value;
+        const time = eventTimeInput.value;
+        if(!date || !time) { alert("Data e hora são obrigatórios"); return; }
+        const description = eventDescInput.value;
+        if(currentEditId !== null) {
+            updateEvent(currentEditId, { title, type, date, time, description });
+        } else {
+            addEvent({ title, type, date, time, description });
+        }
+        closeModal();
+    }
+
+    // ================== ALARME: VERIFICA EVENTOS E DISPARA NOTIFICAÇÃO + SOM =================
+    function checkAndTriggerAlarms() {
+        const now = new Date();
+        const nowStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}T${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        let triggeredAny = false;
+        events.forEach(event => {
+            if(event.triggered) return;
+            const eventDateTime = `${event.date}T${event.time}`;
+            // Se evento já passou (incluindo minutos iguais)
+            if(eventDateTime <= nowStr) {
+                // Evitar spam para eventos muito antigos (dias anteriores)
+                const eventDateObj = new Date(`${event.date}T${event.time}`);
+                const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+                if(eventDateObj < todayStart) {
+                    // evento de dias passados: marca triggered para não alarmar
+                    event.triggered = true;
+                    saveEventsToLocal();
+                    return;
+                }
+                // disparar notificação, som e push
+                event.triggered = true;
+                triggeredAny = true;
+                const formattedDateTime = `${formatDateBr(event.date)} às ${event.time}`;
+                triggerSystemNotification(event.title, event.description, formattedDateTime);
+                // guardar mudança
+                saveEventsToLocal();
+            }
+        });
+        if(triggeredAny) renderEventsByFilter();
+    }
+
+    // ================== PERMISSÃO DE NOTIFICAÇÃO =================
+    async function requestNotificationPermission() {
+        if (!("Notification" in window)) {
+            notifyStatusSpan.innerText = "Sem suporte";
+            return;
+        }
+        if (Notification.permission === "granted") {
+            notificationPermissionGranted = true;
+            notifyStatusSpan.innerHTML = "<i class='fas fa-check-circle'></i> Notificações ativas";
+        } else if (Notification.permission !== "denied") {
+            const permission = await Notification.requestPermission();
+            notificationPermissionGranted = (permission === "granted");
+            if(notificationPermissionGranted) notifyStatusSpan.innerHTML = "<i class='fas fa-bell'></i> Notif ativas";
+            else notifyStatusSpan.innerHTML = "Notif bloqueadas";
+        } else {
+            notifyStatusSpan.innerHTML = "Notif bloqueadas";
+        }
+    }
+
+    // filtros
+    function setupFilters() {
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+                renderEventsByFilter();
+            });
+        });
+    }
+
+    // intervalo para alarme a cada 30 segundos
+    function startAlarmChecker() {
+        if(alarmInterval) clearInterval(alarmInterval);
+        alarmInterval = setInterval(() => {
+            checkAndTriggerAlarms();
+        }, 30000);
+        checkAndTriggerAlarms(); // verifica imediatamente
+    }
+
+    // ======================== INICIALIZAÇÃO ====================
+    function init() {
+        loadEventsFromLocal();
+        setupFilters();
+        startAlarmChecker();
+        initAudioOnUserInteraction();
+        requestNotificationPermission();
+        btnNovo.addEventListener("click", () => { resetModalToNew(); modal.style.display = "flex"; });
+        cancelModalBtn.addEventListener("click", closeModal);
+        saveBtn.addEventListener("click", saveModalEvent);
+        window.addEventListener("click", (e) => { if(e.target === modal) closeModal(); });
+        notifyPermissionBtn.addEventListener("click", () => { requestNotificationPermission(); });
+        // pequena marcação para audio após interação com botões também
+    }
+    init();
+</script>
+</body>
+</html>
